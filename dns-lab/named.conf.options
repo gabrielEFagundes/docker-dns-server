@@ -1,0 +1,15 @@
+options {
+        directory "/var/cache/bind";
+
+        allow-query{
+                any;
+        };
+
+        forwarders {
+                8.8.8.8;
+        };
+
+        dnssec-validation auto;
+
+        listen-on-v6 { any; };
+};

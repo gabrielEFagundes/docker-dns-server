@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  bind9:
+    image: ubuntu/bind9:latest
+    container_name: srv-dns-composed
+    restart: always # DNS will restart automatically if it crashes
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    environment: # user that will run bind9
+      - BIND9_USER=bind
+    volumes:
+      - ./named.conf.options:/etc/bind/named.conf.options
+      - ./named.conf.local:/etc/bind/named.conf.local
+      - ./db.lab.local:/etc/bind/db.lab.local
+      - ./db.172.17:/etc/bind/db.172.17
