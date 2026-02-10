@@ -51,8 +51,7 @@ docker push image-name                               - Pushes your image to Dock
 docker run -it --name srv-dns -p 53:53/udp -p 53:53/tcp ubuntu        - Port 53 is the default one for DNS [!]
 ```
 
-> [!IMPORTANT]
-> Linux will automatically start after that, so we'll keep going on linux:
+Linux will automatically start after that, so we'll keep going on the container ambient:
 
 ```bash
 apt-get update
@@ -89,7 +88,7 @@ options {
 };
 ```
 
-> [!IMPORTANT]
+> [!NOTE]
 > After that config, we can already start bind, we'll use the following commands:
 
 ```bash
@@ -97,16 +96,20 @@ service named status                                                  - Just che
 service named start                                                   - Will fail if named.config isn't correctly configured
 ```
 
-### Creating an authoritative DNS server with Docker
+---
 
-#### BUT, before that, we'll create and configure the zones
+### Creating and configuring zones
+<sub>And also creating an authoritative DNS server, lmao</sub>
+
+<br>
 
 > [!WARNING]
 > We'll keep going on the same linux instance, so no need to create a new one if you don't want to.
 
-```c
+```bash
 vim named.conf.local
-
+```
+```c
 // here we'll define the name of the domain we're creating
 zone "lab.local"{
         type master; // tells that this server has the official copy of this zone
@@ -119,6 +122,30 @@ Then, we'll create our new file, db.lab.local:
 
 ```bash
 vim db.lab.local
+```
+```assembly
+$TTL 604800
+@       IN      SOA     ns1.lab.local. admin.lab.local. ( ; SOA will define that this bro is the authoritative guy
+                        2026020901      ; Serial (file's version)
+                        64800           ; Refresh time the slave takes to ask for changes to the master
+                        86400           ; Retry (Time the slave waits to ask again in case the master is a jerk and doesn't answer)
+                        2419200         ; Expire (Time the slave waits to answer for this zone, in case the master is offline)
+                        604800 )        ; Negative Cache TLL (Time for the other servers to decide "This domain doesn't exists")
 
 
+; Here we're doing the translations (name to IP, IP to name)
+@       IN      NS      ns1.lab.local.
+ns1     IN      A       172.16.0.2
+www     IN      A       172.16.0.100
+ftp     IN      A       172.16.0.200
+```
+
+> [!NOTE]
+> As of now, our Authoritative server is configured!
+
+```bash
+named-checkzone lab.local /etc/bind/db.lab.local       - We can test out if the config is OK with this command
+
+service named restart                                  - Just restarting the server
+dig @localhost www.lab.local                           - We can change the 'www' to 'ns1' or 'ftp', this will point out to a different address
 ```
