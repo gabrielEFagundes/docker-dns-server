@@ -31,7 +31,7 @@ docker run -p 8080:80 SERVICE
 docker container logs -f CONTAINER_ID
 
 docker start OR stop CONTAINER_ID                    - Starts or stops the Container
-docker exec -it CONTAINER_ID                         - Executes the Container
+docker exec -it CONTAINER_ID /bin/bash               - Executes the Container
 ```
 
 ### Image Management
