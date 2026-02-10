@@ -129,7 +129,7 @@ $TTL 604800
                         2026020901      ; Serial (file's version)
                         64800           ; Refresh time the slave takes to ask for changes to the master
                         86400           ; Retry (Time the slave waits to ask again in case the master is a jerk and doesn't answer)
-                        2419200         ; Expire (Time the slave waits to answer for this zone, in case the master is offline)
+                        2419200         ; Expire (Time the slave keeps answering before also shutting down with the master)
                         604800 )        ; Negative Cache TLL (Time for the other servers to decide "This domain doesn't exists")
 
 
@@ -143,9 +143,56 @@ ftp     IN      A       172.16.0.200
 > [!NOTE]
 > As of now, our Authoritative server is configured!
 
-```bash
-named-checkzone lab.local /etc/bind/db.lab.local       - We can test out if the config is OK with this command
+We'll now test our config with the command `named-checkzone lab.local /etc/bind/db.lab.local `
 
+```bash
 service named restart                                  - Just restarting the server
 dig @localhost www.lab.local                           - We can change the 'www' to 'ns1' or 'ftp', this will point out to a different address
+```
+
+---
+
+We've made the server translate from name to IP, now we'll do the opposite!
+
+```bash
+vim named.conf.local
+```
+
+We'll add this to the file:
+
+```bash
+// in-addr.arpa is the sufix used to tell that this server does the inverse search
+zone "0.17.172.in-addr.arpa"{
+        type master;
+
+        file "/etc/bind/db.172.17";
+};
+```
+
+Let's now create the file `db.172.17`
+
+```bash
+vim db.172.17
+```
+```assembly
+$TTL    604800
+@       IN      SOA     ns1.lab.local. admin.lab.local. (
+                        2026021001      ; Serial
+                        64800           ; Refresh
+                        86400           ; Retry
+                        2419200         ; Expire
+                        604800          ; Negative Cache
+                        )
+
+; This mf will indicate that this is IP to name
+@       IN      NS      ns1.lab.local.
+2       IN      PTR     ns1.lab.local.
+100     IN      PTR     www.lab.local.
+200     IN      PTR     ftp.lab.local.
+```
+
+We'll test out our file with `named-checkzone 17.172.in-addr-arpa db.172.17`
+
+```bash
+dig @localhost 172.17.0.2                              - Or .100 or .200
 ```
