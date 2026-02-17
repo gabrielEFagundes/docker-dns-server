@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  bind9:
+    image: ubuntu/bind9:latest
+    container_name: hogwarts-srv
+    restart: always
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    environment:
+      - BIND9_USER=bind
+    volumes:
+      - ./named.conf.local:/etc/bind/named.conf.local
+      - ./named.conf.options:/etc/bind/named.conf.options
+      # HOGWARTS
+      - ./zones/hogwarts/db.hogwarts:/etc/bind/zones/hogwarts/db.hogwarts
+      - ./zones/hogwarts/db.10.1:/etc/bind/zones/hogwarts/db.10.1
+      # MINISTRY OF MAGIC
+      - ./zones/ministry/db.ministry:/etc/bind/zones/ministry/db.ministry
+      - ./zones/ministry/db.10.2:/etc/bind/zones/ministry/db.10.2
+      # GRINGOTTS
+      - ./zones/gringotts/db.gringotts:/etc/bind/zones/gringotts/db.gringotts
+      - ./zones/gringotts/db.10.3:/etc/bind/zones/gringotts/db.10.3

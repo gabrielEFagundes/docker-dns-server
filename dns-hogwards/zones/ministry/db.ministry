@@ -1,0 +1,15 @@
+$TTL    604800
+@       IN      SOA     ns1.ministryofmagic.gov.uk. magicAdmin.ministryofmagic.gov.uk. (
+                        2026021601
+                        86400
+                        64800
+                        2419200
+                        604800
+                        )
+
+@                               IN      NS      ns1.ministryofmagic.gov.uk.
+ns1                             IN      A       10.2.0.1
+department-of-mysteries         IN      A       10.2.0.100
+auror-headquarters              IN      A       10.2.0.200
+owl-post                        IN      A       10.2.0.50
+@                               IN      MX      10 owl-post.ministryofmagic.gov.uk.

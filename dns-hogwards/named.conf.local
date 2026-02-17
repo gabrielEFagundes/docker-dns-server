@@ -1,0 +1,35 @@
+zone "hogwarts.edu"{
+        type master;
+
+        file "/etc/bind/zones/hogwarts/db.hogwarts";
+};
+
+zone "ministryofmagic.gov.uk"{
+        type master;
+
+        file "/etc/bind/zones/ministry/db.ministry";
+};
+
+zone "gringotts.com"{
+        type master;
+
+        file "/etc/bind/zones/gringotts/db.gringotts";
+};
+
+zone "0.1.10.in-addr.arpa"{
+        type master;
+
+        file "/etc/bind/zones/hogwarts/db.10.1";
+};
+
+zone "0.2.10.in-addr.arpa"{
+        type master;
+
+        file "/etc/bind/zones/ministry/db.10.2";
+};
+
+zone "0.3.10.in-addr.arpa"{
+        type master;
+
+        file "/etc/bind/zones/gringotts/db.10.3";
+};
